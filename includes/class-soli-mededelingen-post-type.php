@@ -49,11 +49,13 @@ class Post_Type {
 			'menu_icon'           => 'dashicons-megaphone',
 			'can_export'          => true,
 			'has_archive'         => true,
-			// Not-logged-in visitors may never find mededelingen through site
-			// search; the flag is evaluated per request so members still can.
-			'exclude_from_search' => ! is_user_logged_in(),
+			// Evaluated per request, so members still find mededelingen in site search.
+			'exclude_from_search' => ! Capabilities::current_user_can_read(),
 			'publicly_queryable'  => true,
-			'capability_type'     => 'post',
+			'embeddable'          => false,
+			'capability_type'     => array( 'soli_mededeling', 'soli_mededelingen' ),
+			'capabilities'        => array( 'read' => Capabilities::READ ),
+			'map_meta_cap'        => true,
 			'rewrite'             => array( 'slug' => 'mededelingen' ),
 			'show_in_rest'        => true,
 			'rest_base'           => self::REST_BASE,

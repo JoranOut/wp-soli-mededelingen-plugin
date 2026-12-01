@@ -20,12 +20,23 @@ Members-only announcements (mededelingen) post type for Soli sites.
 
 ## Description
 
-Registers the `soli_mededeling` custom post type for announcements that are
-only visible to logged-in members:
+Registers the `soli_mededeling` custom post type for announcements that only
+members can read. A member is a user with the `read_soli_mededelingen`
+capability. By default the plugin grants it to subscriber, contributor, author,
+editor and administrator; narrow the list with the
+`soli_mededelingen_reader_roles` filter. Only editors and administrators can
+write and publish mededelingen.
 
-- Query Loop blocks and other front-end queries show nothing to logged-out visitors
-- Direct visits to a single mededeling or the archive respond with HTTP 403
-- The REST endpoints require a logged-in user
+For visitors without the capability:
+
+- Query Loop blocks, site search, feeds and other listings show no mededelingen
+- A single mededeling, the archive and any URL that names the post type respond with HTTP 403
+- The REST endpoints, including revisions and the attached media, respond with HTTP 403 or leave the mededelingen out
+- oEmbed returns nothing and `/?p=<id>` does not redirect to the slug
+
+**Uploaded files are not protected.** Images and documents attached to a
+mededeling live under `/wp-content/uploads/` and anyone who has the file URL can
+download them. Do not attach files that must stay confidential.
 
 The plugin adds a preconfigured **Mededelingen** variation of the core Query
 Loop block, so editors can drop the latest announcements on any (members) page.
@@ -33,7 +44,7 @@ Loop block, so editors can drop the latest announcements on any (members) page.
 ## Features
 
 - `soli_mededeling` custom post type (title, editor, excerpt, featured image, revisions)
-- Members-only visibility on every surface: queries, single page, archive, search, REST
+- Members-only visibility on every surface: queries, single page, archive, feeds, search, REST, oEmbed
 - "Mededelingen" Query Loop block variation
 - Translations for `nl_NL` and `en_US`
 - Automatic updates via GitHub releases
