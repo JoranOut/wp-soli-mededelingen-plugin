@@ -26,5 +26,8 @@ foreach ( $soli_mededelingen_active as $soli_mededelingen_active_file ) {
 }
 unset( $soli_mededelingen_active, $soli_mededelingen_active_file );
 
-// The plugin stores no options and creates no tables. Published mededelingen
-// are intentionally left in the database so nothing is lost on uninstall.
+require_once __DIR__ . '/includes/class-soli-mededelingen-capabilities.php';
+\Soli\Mededelingen\Capabilities::remove_all();
+
+// Published mededelingen are intentionally left in the database so nothing is
+// lost on uninstall.

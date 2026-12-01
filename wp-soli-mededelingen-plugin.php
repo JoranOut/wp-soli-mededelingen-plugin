@@ -21,6 +21,7 @@ define( 'SOLI_MEDEDELINGEN__PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'SOLI_MEDEDELINGEN__PLUGIN_DIR_URL', plugin_dir_url( __FILE__ ) );
 define( 'SOLI_MEDEDELINGEN__PLUGIN_VERSION', '0.1.0' );
 
+require_once SOLI_MEDEDELINGEN__PLUGIN_DIR_PATH . 'includes/class-soli-mededelingen-capabilities.php';
 require_once SOLI_MEDEDELINGEN__PLUGIN_DIR_PATH . 'includes/class-soli-mededelingen-post-type.php';
 require_once SOLI_MEDEDELINGEN__PLUGIN_DIR_PATH . 'includes/class-soli-mededelingen-visibility.php';
 
@@ -65,6 +66,7 @@ $soli_mededelingen_post_type->init();
 // Activation runs after init, so register the post type before flushing. Without
 // the flush its pretty-permalink URLs 404 until permalinks are re-saved.
 register_activation_hook( __FILE__, function () use ( $soli_mededelingen_post_type ) {
+	Capabilities::sync();
 	$soli_mededelingen_post_type->register_post_type();
 	flush_rewrite_rules();
 } );
@@ -74,6 +76,9 @@ register_deactivation_hook( __FILE__, function () {
 	flush_rewrite_rules();
 } );
 
-// Keep mededelingen invisible to not-logged-in visitors
+$soli_mededelingen_capabilities = new Capabilities();
+$soli_mededelingen_capabilities->init();
+
+// Keep mededelingen invisible to visitors without read_soli_mededelingen
 $soli_mededelingen_visibility = new Visibility();
 $soli_mededelingen_visibility->init();

@@ -1,7 +1,10 @@
 const { execSync } = require('child_process');
+const path = require('path');
 const { expect } = require('@playwright/test');
 
-const PLUGIN_PATH = '/var/www/html/wp-content/plugins/wp-soli-mededelingen-plugin';
+// wp-env names the plugin folder after the checkout directory.
+const PLUGIN_PATH =
+	'/var/www/html/wp-content/plugins/' + path.basename(path.resolve(__dirname, '..'));
 
 /**
  * Run a wp-cli command inside the tests instance (the one e2e runs against).
@@ -25,12 +28,21 @@ function seedFixtures() {
 	return JSON.parse(json);
 }
 
-async function loginAsAdmin(page) {
+/**
+ * Posts the login form instead of typing into it: wp-login.php focuses the
+ * username field on load, which can land typed text in the wrong field.
+ */
+async function loginAs(page, username) {
+	// Sets wordpress_test_cookie, which wp-login.php requires.
 	await page.goto('/wp-login.php');
-	await page.fill('#user_login', 'admin');
-	await page.fill('#user_pass', 'password');
-	await page.click('#wp-submit');
-	await page.waitForURL(/wp-admin/);
+	const response = await page.request.post('/wp-login.php', {
+		form: { log: username, pwd: 'password', testcookie: '1', 'wp-submit': 'Log In' },
+	});
+	expect(response.url()).toMatch(/wp-admin/);
+}
+
+async function loginAsAdmin(page) {
+	await loginAs(page, 'admin');
 }
 
 /**
@@ -55,9 +67,9 @@ async function getRestNonce(page) {
  */
 const FATAL_ERROR_PATTERN = /Fatal error|Parse error/i;
 
-/** This plugin's own PHP files: the main file, the two classes, the updater. */
+/** This plugin's own PHP files: the main file, the classes, the updater. */
 const PLUGIN_PHP_FILES =
-	'wp-soli-mededelingen-plugin\\.php|class-soli-mededelingen-(?:post-type|visibility)\\.php|updater\\.php';
+	'wp-soli-mededelingen-plugin\\.php|class-soli-mededelingen-(?:post-type|visibility|capabilities)\\.php|updater\\.php';
 
 const PLUGIN_DIAGNOSTIC_PATTERN = new RegExp(
 	'(Warning|Notice|Deprecated):[^\\n]*(' + PLUGIN_PHP_FILES + ')',
@@ -120,6 +132,7 @@ async function expectNoPhpDiagnostics(page) {
 module.exports = {
 	wpCli,
 	seedFixtures,
+	loginAs,
 	loginAsAdmin,
 	getRestNonce,
 	FATAL_ERROR_PATTERN,
